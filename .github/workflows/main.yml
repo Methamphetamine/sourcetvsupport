@@ -77,6 +77,12 @@ jobs:
           repository: alliedmodders/metamod-source
           ref: ${{ matrix.meta_branch }}
           path: metamod-${{ matrix.meta_version }}
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Update MM:Source submodules
+        working-directory: metamod-${{ matrix.meta_version }}
+        run: git submodule update --init --recursive
           
       - name: Getting SteamWorks SDK
         uses: actions/checkout@v7
