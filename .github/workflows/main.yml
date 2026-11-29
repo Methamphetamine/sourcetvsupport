@@ -58,101 +58,81 @@ jobs:
           echo "CC=gcc" >> $GITHUB_ENV
           echo "CXX=g++" >> $GITHUB_ENV
           
-      - name: Getting SourceMod ${{ matrix.sm_version }}
-        uses: actions/checkout@v7
-        with:
-          repository: alliedmodders/sourcemod
-          ref: ${{ matrix.sm_branch }}
-          path: sourcemod-${{ matrix.sm_version }}
-          submodules: recursive
-          fetch-depth: 0
-
-      - name: Update SourceMod submodules
-        working-directory: sourcemod-${{ matrix.sm_version }}
-        run: git submodule update --init --recursive
-          
       - name: Getting MM:Source ${{ matrix.meta_version }}
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
         with:
           repository: alliedmodders/metamod-source
           ref: ${{ matrix.meta_branch }}
           path: metamod-${{ matrix.meta_version }}
           submodules: recursive
 
-      - name: Prepare Metamod 2.0 headers
-        shell: bash
-        run: |
-          cd metamod-${{ matrix.meta_version }}
-          git submodule update --init --recursive
-          mkdir -p core/sourcehook
-          find . -name "*.h" -o -name "*.hpp" | while read f; do
-            cp -n "$f" core/sourcehook/ 2>/dev/null || true
-          done
-          
+      - name: Getting SourceHook directly
+        uses: actions/checkout@v4
+        with:
+          repository: alliedmodders/sourcehook
+          path: metamod-${{ matrix.meta_version }}/core/sourcehook
+
       - name: Getting SteamWorks SDK
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
         with:
           repository: rlabrecque/SteamworksSDK
           ref: main
           path: steamworks-sdk
-          
+
       - name: Setting up Python
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@v5
         with:
           python-version: 3.12
-        
+
       - name: Getting ambuild
         run: |
           python -m pip install wheel
           pip install git+https://github.com/alliedmodders/ambuild
-          
+
       - name: Getting hl2sdk-l4d2
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
         with:
           repository: alliedmodders/hl2sdk
           ref: l4d2
           path: hl2sdk-l4d2
-          
+
       - name: Getting hl2sdk-l4d
-        uses: actions/checkout@v6
+        uses: actions/checkout@v4
         with:
           repository: alliedmodders/hl2sdk
           ref: l4d
           path: hl2sdk-l4d
-          
+
       - name: Checking out hl2sdk-manifests
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
         with:
           repository: alliedmodders/hl2sdk-manifests
           path: hl2sdk-manifests
-          
+
       - name: Getting own repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
         with:
           path: src
 
-      - name: Generate Metamod 2.0 sourcehook headers
-        working-directory: metamod-${{ matrix.meta_version }}
+      - name: Generate shc_x86.hpp and prepare headers
+        shell: bash
         run: |
-          mkdir build && cd build
-          python ../configure.py --sdks=
-          ambuild
+          cd metamod-${{ matrix.meta_version }}/core/sourcehook
+          python generate_headers.py || python shc.py || true
+          find "${{ github.workspace }}/metamod-${{ matrix.meta_version }}" -name "khook.hpp" -exec cp {} . \;
 
       - name: Compiling ${{ github.event.repository.name }} files
         shell: bash
         working-directory: src
         run: |
-          MMS_INCLUDES=$(find "${{ github.workspace }}/metamod-${{ matrix.meta_version }}" -name "*.h" -o -name "*.hpp" | xargs -n 1 dirname | sort -u | tr '\n' ':')
-          SM_INCLUDES=$(find "${{ github.workspace }}/sourcemod-${{ matrix.sm_version }}/public" -name "*.h" -o -name "*.hpp" | xargs -n 1 dirname | sort -u | tr '\n' ':')
-          export CPATH="${MMS_INCLUDES}${SM_INCLUDES}$CPATH"
           mkdir build
           cd build
           python \
             ../configure.py \
             --enable-optimize \
-            --sm-path="${{ github.workspace }}/sourcemod-${{ matrix.sm_version }}"\
-            --hl2sdk-manifest-path="${{ github.workspace }}/hl2sdk-manifests"\
-            --mms-path="${{ github.workspace }}/metamod-${{ matrix.meta_version }}"\
+            --sm-path="${{ github.workspace }}/sourcemod-${{ matrix.sm_version }}" \
+            --hl2sdk-manifest-path="${{ github.workspace }}/hl2sdk-manifests" \
+            --mms-path="${{ github.workspace }}/metamod-${{ matrix.meta_version }}" \
             --swsdk-path="${{ github.workspace }}/steamworks-sdk"
           ambuild
           
