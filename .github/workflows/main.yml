@@ -65,6 +65,11 @@ jobs:
           ref: ${{ matrix.sm_branch }}
           path: sourcemod-${{ matrix.sm_version }}
           submodules: recursive
+          fetch-depth: 0
+
+      - name: Update SourceMod submodules
+        working-directory: sourcemod-${{ matrix.sm_version }}
+        run: git submodule update --init --recursive
           
       - name: Getting MM:Source ${{ matrix.meta_version }}
         uses: actions/checkout@v7
