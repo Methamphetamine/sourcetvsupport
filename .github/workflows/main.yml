@@ -30,12 +30,12 @@ jobs:
           
         include:
           - meta_version: "2.0"
-            meta_branch: "2.0-dev"
+            meta_branch: "master"
             
           - os_short: linux
             
           - sm_version: "1.13"
-            sm_branch: "1.13-dev"
+            sm_branch: "master"
             
           - os: ubuntu-22.04
             os_short: oldlinux
