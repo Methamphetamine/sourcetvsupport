@@ -78,11 +78,16 @@ jobs:
           ref: ${{ matrix.meta_branch }}
           path: metamod-${{ matrix.meta_version }}
           submodules: recursive
-          fetch-depth: 0
 
-      - name: Update MM:Source submodules
-        working-directory: metamod-${{ matrix.meta_version }}
-        run: git submodule update --init --recursive
+      - name: Prepare Metamod 2.0 headers
+        shell: bash
+        run: |
+          cd metamod-${{ matrix.meta_version }}
+          git submodule update --init --recursive
+          mkdir -p core/sourcehook
+          find . -name "*.h" -o -name "*.hpp" | while read f; do
+            cp -n "$f" core/sourcehook/ 2>/dev/null || true
+          done
           
       - name: Getting SteamWorks SDK
         uses: actions/checkout@v7
