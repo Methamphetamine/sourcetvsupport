@@ -29,8 +29,8 @@ jobs:
           - "1.13"
           
         include:
-          - meta_version: "2.0"
-            meta_branch: "master"
+          - meta_version: "1.12"
+            meta_branch: "1.12-dev"
             
           - os_short: linux
             
@@ -121,33 +121,10 @@ jobs:
         with:
           path: src
 
-      - name: Prepare Metamod 2.0 dependencies and headers
-        shell: bash
-        run: |
-          if [ -f metamod-${{ matrix.meta_version }}/support/checkout-deps.sh ]; then
-            bash metamod-${{ matrix.meta_version }}/support/checkout-deps.sh -s l4d2 || true
-          fi
-          git clone --depth 1 --branch 1.12-dev https://github.com mms-1.12-tmp
-          mkdir -p metamod-${{ matrix.meta_version }}/core/sourcehook
-          cp -rn mms-1.12-tmp/core/sourcehook/* metamod-${{ matrix.meta_version }}/core/sourcehook/
-          rm -rf mms-1.12-tmp
-          cd metamod-${{ matrix.meta_version }}
-          mkdir -p build && cd build
-          python ../configure.py \
-            --hl2sdk-root="${{ github.workspace }}" \
-            --sdks=l4d2
-          ambuild || true
-          cd ..
-          find . -name "khook*.hpp" -o -name "khook*.h" -o -name "shc_*.hpp" | while read f; do
-            cp -n "$f" core/sourcehook/ 2>/dev/null || true
-          done
-
       - name: Compiling ${{ github.event.repository.name }} files
         shell: bash
         working-directory: src
         run: |
-          KHOOK_DIR=$(find "${{ github.workspace }}/metamod-${{ matrix.meta_version }}" -name "khook.hpp" -print -quit | xargs -r dirname)
-          export CPLUS_INCLUDE_PATH="${{ github.workspace }}/metamod-${{ matrix.meta_version }}/core:${{ github.workspace }}/metamod-${{ matrix.meta_version }}/core/sourcehook:${KHOOK_DIR}:${{ github.workspace }}/sourcemod-${{ matrix.sm_version }}/public:${{ github.workspace }}/sourcemod-${{ matrix.sm_version }}/public/extensions:${{ github.workspace }}/sourcemod-${{ matrix.sm_version }}/public/amtl:${{ github.workspace }}/sourcemod-${{ matrix.sm_version }}/public/amtl/amtl:${{ github.workspace }}/sourcemod-${{ matrix.sm_version }}/sourcepawn/include:${{ github.workspace }}/hl2sdk-l4d2/public:${{ github.workspace }}/hl2sdk-l4d2/public/engine:${{ github.workspace }}/hl2sdk-l4d2/public/tier0:${{ github.workspace }}/hl2sdk-l4d2/public/tier1:${{ github.workspace }}/hl2sdk-l4d2/public/vstdlib:${{ github.workspace }}/hl2sdk-l4d2/public/mathlib:${{ github.workspace }}/hl2sdk-l4d2/public/game/server:${{ github.workspace }}/hl2sdk-l4d2/game/shared:${{ github.workspace }}/hl2sdk-l4d2/common:${{ github.workspace }}/steamworks-sdk/public"
           mkdir build
           cd build
           python \
