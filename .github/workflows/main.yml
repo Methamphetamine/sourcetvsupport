@@ -137,6 +137,7 @@ jobs:
         shell: bash
         working-directory: src
         run: |
+          export CPATH="${{ github.workspace }}/metamod-${{ matrix.meta_version }}/third_party/khook/include:${{ github.workspace }}/metamod-${{ matrix.meta_version }}/third_party:${{ github.workspace }}/sourcemod-${{ matrix.sm_version }}/public/chooker/include:$CPATH"
           mkdir build
           cd build
           python \
