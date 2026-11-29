@@ -125,7 +125,11 @@ jobs:
         uses: actions/checkout@v7
         with:
           path: src
-          
+
+      - name: Generate Metamod 2.0 sourcehook headers
+        working-directory: metamod-${{ matrix.meta_version }}/core/sourcehook
+        run: python shc/shc.py -o .
+
       - name: Compiling ${{ github.event.repository.name }} files
         shell: bash
         working-directory: src
