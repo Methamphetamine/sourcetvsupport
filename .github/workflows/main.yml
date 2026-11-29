@@ -57,7 +57,20 @@ jobs:
           sudo apt-get install -y gcc-multilib g++-multilib libstdc++6:i386
           echo "CC=gcc" >> $GITHUB_ENV
           echo "CXX=g++" >> $GITHUB_ENV
-          
+
+      - name: Getting SourceMod ${{ matrix.sm_version }}
+        uses: actions/checkout@v4
+        with:
+          repository: alliedmodders/sourcemod
+          ref: ${{ matrix.sm_branch }}
+          path: sourcemod-${{ matrix.sm_version }}
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Update SourceMod submodules
+        working-directory: sourcemod-${{ matrix.sm_version }}
+        run: git submodule update --init --recursive
+
       - name: Getting MM:Source ${{ matrix.meta_version }}
         uses: actions/checkout@v4
         with:
