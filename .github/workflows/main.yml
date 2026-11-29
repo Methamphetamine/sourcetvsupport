@@ -127,11 +127,15 @@ jobs:
           path: src
 
       - name: Generate Metamod 2.0 sourcehook headers
-        working-directory: metamod-${{ matrix.meta_version }}
+        shell: bash
         run: |
+          cd metamod-${{ matrix.meta_version }}
           mkdir build && cd build
-          python ../configure.py --sdks=
-          ambuild
+          python ../configure.py \
+            --hl2sdk-manifest-path="${{ github.workspace }}/hl2sdk-manifests" \
+            --sdks=
+          ambuild || true
+          find . -name "shc_x86.hpp" -exec cp {} ../core/sourcehook/ \;
 
       - name: Compiling ${{ github.event.repository.name }} files
         shell: bash
