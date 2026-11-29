@@ -127,21 +127,19 @@ jobs:
           path: src
 
       - name: Generate Metamod 2.0 sourcehook headers
-        shell: bash
+        working-directory: metamod-${{ matrix.meta_version }}
         run: |
-          cd metamod-${{ matrix.meta_version }}
           mkdir build && cd build
-          python ../configure.py \
-            --hl2sdk-manifest-path="${{ github.workspace }}/hl2sdk-manifests" \
-            --sdks=
-          ambuild || true
-          find . -name "shc_x86.hpp" -exec cp {} ../core/sourcehook/ \;
+          python ../configure.py --sdks=
+          ambuild
 
       - name: Compiling ${{ github.event.repository.name }} files
         shell: bash
         working-directory: src
         run: |
-          export CPATH="${{ github.workspace }}/metamod-${{ matrix.meta_version }}/third_party/khook/include:${{ github.workspace }}/metamod-${{ matrix.meta_version }}/third_party:${{ github.workspace }}/sourcemod-${{ matrix.sm_version }}/public/chooker/include:$CPATH"
+          MMS_INCLUDES=$(find "${{ github.workspace }}/metamod-${{ matrix.meta_version }}" -name "*.h" -o -name "*.hpp" | xargs -n 1 dirname | sort -u | tr '\n' ':')
+          SM_INCLUDES=$(find "${{ github.workspace }}/sourcemod-${{ matrix.sm_version }}/public" -name "*.h" -o -name "*.hpp" | xargs -n 1 dirname | sort -u | tr '\n' ':')
+          export CPATH="${MMS_INCLUDES}${SM_INCLUDES}$CPATH"
           mkdir build
           cd build
           python \
