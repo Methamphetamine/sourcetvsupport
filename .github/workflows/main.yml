@@ -37,9 +37,6 @@ jobs:
           - sm_version: "1.13"
             sm_branch: "1.13-dev"
             
-          - sm_version: "latest"
-            sm_branch: "master"
-            
           - os: ubuntu-22.04
             os_short: oldlinux
             
