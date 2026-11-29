@@ -141,6 +141,11 @@ jobs:
         shell: bash
         working-directory: src
         run: |
+          echo "=== Searching for sourcehook.h ==="
+          find "${{ github.workspace }}" -name "sourcehook.h"
+          SH_DIR=$(find "${{ github.workspace }}" -name "sourcehook.h" -print -quit | xargs dirname)
+          KHOOK_DIR=$(find "${{ github.workspace }}" -name "khook.hpp" -print -quit | xargs dirname)
+          export CPLUS_INCLUDE_PATH="${SH_DIR}:${KHOOK_DIR}:${{ github.workspace }}/metamod-${{ matrix.meta_version }}/core:${{ github.workspace }}/sourcemod-${{ matrix.sm_version }}/public:${{ github.workspace }}/sourcemod-${{ matrix.sm_version }}/public/extensions:${{ github.workspace }}/sourcemod-${{ matrix.sm_version }}/public/amtl:${{ github.workspace }}/sourcemod-${{ matrix.sm_version }}/public/amtl/amtl:${{ github.workspace }}/sourcemod-${{ matrix.sm_version }}/sourcepawn/include:${{ github.workspace }}/hl2sdk-l4d2/public:${{ github.workspace }}/hl2sdk-l4d2/public/engine:${{ github.workspace }}/hl2sdk-l4d2/public/tier0:${{ github.workspace }}/hl2sdk-l4d2/public/tier1:${{ github.workspace }}/hl2sdk-l4d2/public/vstdlib:${{ github.workspace }}/hl2sdk-l4d2/public/mathlib:${{ github.workspace }}/hl2sdk-l4d2/public/game/server:${{ github.workspace }}/hl2sdk-l4d2/game/shared:${{ github.workspace }}/hl2sdk-l4d2/common:${{ github.workspace }}/steamworks-sdk/public"
           mkdir build
           cd build
           python \
