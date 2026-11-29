@@ -130,7 +130,7 @@ jobs:
         working-directory: metamod-${{ matrix.meta_version }}
         run: |
           mkdir build && cd build
-          python ../configure.py --no-hl2sdk
+          python ../configure.py --sdks=
           ambuild
 
       - name: Compiling ${{ github.event.repository.name }} files
