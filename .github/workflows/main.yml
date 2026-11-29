@@ -66,12 +66,6 @@ jobs:
           path: metamod-${{ matrix.meta_version }}
           submodules: recursive
 
-      - name: Getting SourceHook directly
-        uses: actions/checkout@v4
-        with:
-          repository: alliedmodders/sourcehook
-          path: metamod-${{ matrix.meta_version }}/core/sourcehook
-
       - name: Getting SteamWorks SDK
         uses: actions/checkout@v4
         with:
@@ -114,12 +108,21 @@ jobs:
         with:
           path: src
 
-      - name: Generate shc_x86.hpp and prepare headers
+      - name: Prepare Metamod 2.0 dependencies and headers
         shell: bash
         run: |
-          cd metamod-${{ matrix.meta_version }}/core/sourcehook
-          python generate_headers.py || python shc.py || true
-          find "${{ github.workspace }}/metamod-${{ matrix.meta_version }}" -name "khook.hpp" -exec cp {} . \;
+          cd metamod-${{ matrix.meta_version }}
+          if [ -f support/checkout-deps.sh ]; then
+            bash support/checkout-deps.sh -s l4d2 || true
+          fi
+          mkdir -p build && cd build
+          python ../configure.py \
+            --hl2sdk-manifest-path="${{ github.workspace }}/hl2sdk-manifests" \
+            --sdks=
+          ambuild || true
+          cd ..
+          mkdir -p core/sourcehook
+          find . "${{ github.workspace }}/sourcemod-${{ matrix.sm_version }}" \( -name "sourcehook*.h" -o -name "sourcehook*.hpp" -o -name "sh_*.h" -o -name "FastDelegate*.h" -o -name "shc_*.hpp" -o -name "khook*.hpp" -o -name "khook*.h" \) -exec cp -n {} core/sourcehook/ \; 2>/dev/null || true
 
       - name: Compiling ${{ github.event.repository.name }} files
         shell: bash
