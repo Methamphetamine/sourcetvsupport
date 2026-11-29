@@ -29,17 +29,17 @@ jobs:
           - "1.13"
           
         include:
-          - meta_version: "1.12"
-            meta_branch: "1.12-dev"
-            
+          - meta_version: "2.0"
+            meta_branch: "ac7ad8bdbe8c6db240f75e70a87781d831748711"   # твой сервер: 2.0.0-dev+1352
+
           - os_short: linux
-            
+
           - sm_version: "1.13"
-            sm_branch: "master"
-            
+            sm_branch: "e200734c823e63059bf5eb57a88c366b84d6c467"     # твой сервер: 1.13.0.7498
+
           - os: ubuntu-22.04
             os_short: oldlinux
-            
+
           - os: windows-latest
             os_short: win
             
