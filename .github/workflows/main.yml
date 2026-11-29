@@ -111,14 +111,14 @@ jobs:
       - name: Prepare Metamod 2.0 dependencies and headers
         shell: bash
         run: |
-          cd metamod-${{ matrix.meta_version }}
-          if [ -f support/checkout-deps.sh ]; then
-            bash support/checkout-deps.sh -s l4d2 || true
+          if [ -f metamod-${{ matrix.meta_version }}/support/checkout-deps.sh ]; then
+            bash metamod-${{ matrix.meta_version }}/support/checkout-deps.sh -s l4d2 || true
           fi
+          cd metamod-${{ matrix.meta_version }}
           mkdir -p build && cd build
           python ../configure.py \
-            --hl2sdk-manifest-path="${{ github.workspace }}/hl2sdk-manifests" \
-            --sdks=
+            --hl2sdk-root="${{ github.workspace }}" \
+            --sdks=l4d2
           ambuild || true
           cd ..
           mkdir -p core/sourcehook
